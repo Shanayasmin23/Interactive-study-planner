@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Study Planner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+
+            background: linear-gradient(
+                135deg,
+                #667eea,
+                #764ba2,
+                #f093fb
+            );
+
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        /* Header */
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 18px;
+        }
+
+        /* Cards */
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+
+            padding: 25px;
+            margin-bottom: 25px;
+
+            border-radius: 20px;
+
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #4b3f72;
+            margin-bottom: 20px;
+        }
+
+        /* Form */
+
+        .form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            color: #444;
+            margin-bottom: 7px;
+        }
+
+        input,
+        select {
+            padding: 12px;
+
+            border: 2px solid #ddd;
+            border-radius: 10px;
+
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #667eea;
+        }
+
+        /* Buttons */
+
+        button {
+            border: none;
+
+            background: linear-gradient(
+                135deg,
+                #667eea,
+                #764ba2
+            );
+
+            color: white;
+
+            padding: 12px 20px;
+
+            border-radius: 10px;
+
+            font-size: 15px;
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Study Time */
+
+        .study-time {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .study-time input {
+            width: 150px;
+        }
+
+        /* Subject */
+
+        .subject {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 15px;
+
+            margin-bottom: 12px;
+
+            border-radius: 12px;
+
+            background: #f5f3ff;
+
+            border-left: 5px solid #667eea;
+        }
+
+        .subject-info h3 {
+            color: #4b3f72;
+            margin-bottom: 5px;
+        }
+
+        .subject-info p {
+            color: #666;
+            font-size: 14px;
+            margin: 3px 0;
+        }
+
+        .delete-btn {
+            background: #ff5c5c;
+        }
+
+        .delete-btn:hover {
+            background: #e04444;
+        }
+
+        /* Study Plan */
+
+        .plan-item {
+            padding: 20px;
+
+            margin-bottom: 15px;
+
+            border-radius: 15px;
+
+            background: linear-gradient(
+                135deg,
+                #fdfbfb,
+                #ebedee
+            );
+
+            border-left: 6px solid #764ba2;
+        }
+
+        .plan-item h3 {
+            color: #4b3f72;
+            margin-bottom: 8px;
+        }
+
+        .plan-item p {
+            margin: 6px 0;
+            color: #555;
+        }
+
+        .priority {
+            display: inline-block;
+
+            padding: 5px 10px;
+
+            border-radius: 20px;
+
+            background: #764ba2;
+
+            color: white;
+
+            font-size: 12px;
+
+            margin-top: 5px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 768px) {
+
+            body {
+                padding: 15px;
+            }
+
+            header h1 {
+                font-size: 30px;
+            }
+
+            .form {
+                grid-template-columns: 1fr;
+            }
+
+            .study-time {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .study-time input {
+                width: 100%;
+            }
+
+            .subject {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .delete-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <div class="container">
+
+        <!-- HEADER -->
+
+        <header>
+
+            <h1>📚 Smart Study Planner</h1>
+
+            <p>
+                Plan smarter • Study better • Achieve more
+            </p>
+
+        </header>
+
+
+        <!-- ADD SUBJECT -->
+
+        <section class="card">
+
+            <h2>➕ Add Your Subject</h2>
+
+            <div class="form">
+
+                <div class="input-group">
+
+                    <label>
+                        Subject Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="subjectName"
+                        placeholder="e.g. Mathematics"
+                    >
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>
+                        Difficulty
+                    </label>
+
+                    <select id="difficulty">
+
+                        <option value="1">
+                            Easy
+                        </option>
+
+                        <option value="2">
+                            Medium
+                        </option>
+
+                        <option value="3">
+                            Hard
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>
+                        Exam Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="examDate"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <br>
+
+            <button onclick="addSubject()">
+                Add Subject
+            </button>
+
+        </section>
+
+
+        <!-- STUDY HOURS -->
+
+        <section class="card">
+
+            <h2>
+                ⏰ Daily Study Time
+            </h2>
+
+            <div class="study-time">
+
+                <input
+                    type="number"
+                    id="studyHours"
+                    min="1"
+                    max="24"
+                    placeholder="Hours"
+                >
+
+                <span>
+                    hours per day
+                </span>
+
+                <button onclick="generatePlan()">
+                    Generate Study Plan
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- SUBJECT LIST -->
+
+        <section class="card">
+
+            <h2>
+                📋 Your Subjects
+            </h2>
+
+            <div id="subjectList">
+
+                <p class="empty">
+                    No subjects added yet.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- STUDY PLAN -->
+
+        <section class="card">
+
+            <h2>
+                🎯 Recommended Study Plan
+            </h2>
+
+            <div id="studyPlan">
+
+                <p class="empty">
+                    Add subjects and generate your study plan.
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        let subjects =
+            JSON.parse(
+                localStorage.getItem("subjects")
+            ) || [];
+
+
+        // ADD SUBJECT
+
+        function addSubject() {
+
+            const name =
+                document
+                .getElementById("subjectName")
+                .value;
+
+            const difficulty =
+                document
+                .getElementById("difficulty")
+                .value;
+
+            const examDate =
+                document
+                .getElementById("examDate")
+                .value;
+
+
+            if (name === "" || examDate === "") {
+
+                alert(
+                    "Please enter subject name and exam date."
+                );
+
+                return;
+            }
+
+
+            const subject = {
+
+                id: Date.now(),
+
+                name: name,
+
+                difficulty:
+                    Number(difficulty),
+
+                examDate: examDate
+
+            };
+
+
+            subjects.push(subject);
+
+
+            saveSubjects();
+
+
+            displaySubjects();
+
+
+            document
+                .getElementById("subjectName")
+                .value = "";
+
+            document
+                .getElementById("examDate")
+                .value = "";
+
+        }
+
+
+
+        // SAVE SUBJECTS
+
+        function saveSubjects() {
+
+            localStorage.setItem(
+                "subjects",
+                JSON.stringify(subjects)
+            );
+
+        }
+
+
+
+        // DISPLAY SUBJECTS
+
+        function displaySubjects() {
+
+            const list =
+                document
+                .getElementById("subjectList");
+
+
+            if (subjects.length === 0) {
+
+                list.innerHTML =
+                    '<p class="empty">No subjects added yet.</p>';
+
+                return;
+
+            }
+
+
+            list.innerHTML = "";
+
+
+            subjects.forEach(
+                function(subject) {
+
+                    let difficultyText;
+
+
+                    if (subject.difficulty === 1) {
+
+                        difficultyText = "Easy";
+
+                    }
+
+                    else if (
+                        subject.difficulty === 2
+                    ) {
+
+                        difficultyText = "Medium";
+
+                    }
+
+                    else {
+
+                        difficultyText = "Hard";
+
+                    }
+
+
+                    list.innerHTML += `
+
+                        <div class="subject">
+
+                            <div class="subject-info">
+
+                                <h3>
+                                    ${subject.name}
+                                </h3>
+
+                                <p>
+                                    Difficulty:
+                                    ${difficultyText}
+                                </p>
+
+                                <p>
+                                    Exam Date:
+                                    ${subject.examDate}
+                                </p>
+
+                            </div>
+
+
+                            <button
+                                class="delete-btn"
+                                onclick="deleteSubject(${subject.id})"
+                            >
+                                Delete
+                            </button>
+
+                        </div>
+
+                    `;
+
+                }
+            );
+
+        }
+
+
+
+        // DELETE SUBJECT
+
+        function deleteSubject(id) {
+
+            subjects =
+                subjects.filter(
+                    function(subject) {
+
+                        return subject.id !== id;
+
+                    }
+                );
+
+
+            saveSubjects();
+
+            displaySubjects();
+
+            generatePlan();
+
+        }
+
+
+
+        // DAYS REMAINING
+
+        function getDaysRemaining(examDate) {
+
+            const today =
+                new Date();
+
+
+            const exam =
+                new Date(examDate);
+
+
+            const difference =
+                exam - today;
+
+
+            const days =
+                Math.ceil(
+                    difference /
+                    (1000 * 60 * 60 * 24)
+                );
+
+
+            return Math.max(days, 1);
+
+        }
+
+
+
+        // GENERATE STUDY PLAN
+
+        function generatePlan() {
+
+            if (subjects.length === 0) {
+
+                alert(
+                    "Please add at least one subject."
+                );
+
+                return;
+
+            }
+
+
+            const studyHours =
+                Number(
+                    document
+                    .getElementById("studyHours")
+                    .value
+                );
+
+
+            if (
+                !studyHours ||
+                studyHours <= 0
+            ) {
+
+                alert(
+                    "Please enter your daily study hours."
+                );
+
+                return;
+
+            }
+
+
+            /*
+                PRIORITY CALCULATION
+
+                Hard subject = higher priority
+
+                Exam closer = higher priority
+            */
+
+
+            subjects.forEach(
+                function(subject) {
+
+                    const days =
+                        getDaysRemaining(
+                            subject.examDate
+                        );
+
+
+                    subject.priority =
+                        (subject.difficulty * 10)
+                        +
+                        (30 / days);
+
+                }
+            );
+
+
+
+            // SORT SUBJECTS
+
+            const sortedSubjects =
+                [...subjects].sort(
+                    function(a, b) {
+
+                        return b.priority -
+                               a.priority;
+
+                    }
+                );
+
+
+
+            // TOTAL PRIORITY
+
+            const totalPriority =
+                sortedSubjects.reduce(
+                    function(total, subject) {
+
+                        return total +
+                               subject.priority;
+
+                    },
+                    0
+                );
+
+
+
+            const plan =
+                document
+                .getElementById("studyPlan");
+
+
+            plan.innerHTML = "";
+
+
+
+            // CREATE PLAN
+
+            sortedSubjects.forEach(
+                function(subject, index) {
+
+                    const days =
+                        getDaysRemaining(
+                            subject.examDate
+                        );
+
+
+                    let hours =
+                        (
+                            subject.priority /
+                            totalPriority
+                        )
+                        *
+                        studyHours;
+
+
+                    hours =
+                        Math.max(
+                            0.5,
+                            hours
+                        );
+
+
+                    hours =
+                        hours.toFixed(1);
+
+
+
+                    plan.innerHTML += `
+
+                        <div class="plan-item">
+
+                            <h3>
+
+                                ${index + 1}.
+                                ${subject.name}
+
+                            </h3>
+
+
+                            <p>
+
+                                📅
+                                ${days}
+                                day(s) remaining
+
+                            </p>
+
+
+                            <p>
+
+                                ⏰ Recommended study time:
+
+                                <strong>
+                                    ${hours} hours/day
+                                </strong>
+
+                            </p>
+
+
+                            <span class="priority">
+
+                                Priority Score:
+                                ${subject.priority.toFixed(1)}
+
+                            </span>
+
+                        </div>
+
+                    `;
+
+                }
+            );
+
+        }
+
+
+
+        // LOAD SUBJECTS WHEN WEBSITE OPENS
+
+        displaySubjects();
+
+    </script>
+
+</body>
+
+</html>
